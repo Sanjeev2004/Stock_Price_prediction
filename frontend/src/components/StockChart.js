@@ -1,5 +1,5 @@
-import React from 'react';
-import { Line } from 'react-chartjs-2';
+import React from "react";
+import { Line } from "react-chartjs-2";
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -9,81 +9,75 @@ import {
     Title,
     Tooltip,
     Legend,
-} from 'chart.js';
+} from "chart.js";
 
-// Chart ke liye zaroori components ko register karein
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Title,
-    Tooltip,
-    Legend
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
-function StockChart({ historical, predicted }) {
-    // Historical aur predicted data ko combine karein
-    const combinedData = historical.concat(predicted);
+function StockChart({ history, predictedClose }) {
+    if (!history || history.length === 0 || predictedClose == null) {
+        return null;
+    }
 
-    // Labels banayein (e.g., Day 1, Day 2...)
-    const labels = combinedData.map((_, index) => `Day ${index + 1}`);
+    const labels = history.map((point) => point.date);
+    labels.push("Next");
+    const historical = history.map((point) => point.close);
+    const predicted = Array(history.length - 1).fill(null);
+    predicted.push(history[history.length - 1].close, predictedClose);
 
     const data = {
         labels,
         datasets: [
             {
-                label: 'Historical Data',
+                label: "Adjusted close used as input",
                 data: historical,
-                borderColor: 'rgb(53, 162, 235)',
-                backgroundColor: 'rgba(53, 162, 235, 0.5)',
+                borderColor: "#0f6e56",
+                backgroundColor: "#0f6e56",
+                spanGaps: false,
             },
             {
-                label: 'Predicted Data',
-                data: Array(historical.length).fill(null).concat(predicted),
-                borderColor: 'rgb(255, 99, 132)',
-                backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                label: "Predicted next close",
+                data: predicted,
+                borderColor: "#b45309",
+                backgroundColor: "#b45309",
+                spanGaps: true,
             },
         ],
     };
 
     const options = {
         responsive: true,
-        scales: {
-            x: {
-                title: {
-                    display: true,
-                    text: 'Days'
-                }
-            },
-            y: {
-                title: {
-                    display: true,
-                    text: 'Price'
-                }
-            }
-        },
         plugins: {
-            legend: {
-                position: 'top',
-            },
+            legend: { position: "top" },
             title: {
                 display: true,
-                text: 'Stock Price Prediction Chart',
+                text: "Look-back window and one next-day forecast",
             },
+        },
+        scales: {
+            x: {
+                title: { display: true, text: "Session" },
+                ticks: {
+                    autoSkip: false,
+                    maxRotation: 45,
+                    minRotation: 0,
+                    callback(value) {
+                        const labels = this.chart.data.labels;
+                        const last = labels.length - 1;
+                        const step = Math.max(1, Math.ceil(last / 6));
+                        if (value === 0 || value === last || value % step === 0) {
+                            return labels[value];
+                        }
+                        return null;
+                    },
+                },
+            },
+            y: { title: { display: true, text: "Close" } },
         },
     };
 
     return (
-        <div style={{ width: '100%', height: 400 }}>
-            <Line options={options} data={data} />
-        </div>
-    );
-    // In StockChart.js
-    return (
         <div className="chart-container">
-            <h2>Stock Price Chart</h2>
-            {/* ...chart code */}
+            <Line options={options} data={data} />
         </div>
     );
 }

@@ -1,26 +1,18 @@
 import axios from "axios";
 
-const API_URL = "http://127.0.0.1:8000";  // backend ka URL
+const API_URL = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000";
 
-export const getPrediction = async (company, inputData) => {
-    try {
-        const response = await axios.post(`${API_URL}/predict`, {
-            company: company,
-            input_data: inputData,
-        });
-        return response.data;
-    } catch (error) {
-        console.error("Prediction error:", error);
-        return null;
-    }
+export const getModels = async () => {
+    const response = await axios.get(`${API_URL}/models`);
+    return response.data;
+};
+
+export const getPrediction = async (company) => {
+    const response = await axios.post(`${API_URL}/predict`, { company });
+    return response.data;
 };
 
 export const getSentiment = async (company) => {
-    try {
-        const response = await axios.get(`${API_URL}/sentiment/${company}`);
-        return response.data;
-    } catch (error) {
-        console.error("Sentiment error:", error);
-        return null;
-    }
+    const response = await axios.get(`${API_URL}/sentiment/${company}`);
+    return response.data;
 };

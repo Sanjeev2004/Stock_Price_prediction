@@ -1,18 +1,105 @@
-/* App.css or your new CSS file */
-
-.content-container {
-    display: flex;
-    /* Use flexbox for layout */
-    flex-direction: column;
-    /* Stack items vertically */
-    gap: 40px;
-    /* Add space between components */
-    padding: 20px;
+body {
+    margin: 0;
+    background: #f3f1ea;
+    color: #1c2430;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
 }
 
-/* To improve chart visibility, ensure the chart container has a height */
-.chart-container {
+.page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+}
+
+.banner,
+.warning,
+.note {
+    border-radius: 8px;
+    padding: 12px 14px;
+    line-height: 1.45;
+}
+
+.banner,
+.note {
+    background: #fff6e8;
+    color: #6b3f12;
+}
+
+.warning {
+    background: #fde8e8;
+    color: #7f1d1d;
+}
+
+header h1 {
+    margin-bottom: 8px;
+    font-size: 2rem;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin: 20px 0;
+}
+
+select,
+button {
+    font: inherit;
+    padding: 8px 12px;
+}
+
+button {
+    background: #0f6e56;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.result-table {
+    border-collapse: collapse;
     width: 100%;
-    max-width: 800px;
-    margin: auto;
+    background: #fff;
+}
+
+.result-table caption {
+    text-align: left;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.result-table th,
+.result-table td {
+    border-bottom: 1px solid #e4e0d6;
+    padding: 10px 8px;
+    text-align: left;
+}
+
+.result-table td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-container,
+.panel {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.panel h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
 }

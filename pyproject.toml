@@ -1,0 +1,24 @@
+[project]
+name = "stock-prediction"
+version = "1.0.0"
+description = "Next-day stock close models with a chronological holdout."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy==2.3.2",
+    "pandas==2.3.1",
+    "scikit-learn==1.7.1",
+    "joblib==1.5.1",
+    "yfinance==0.2.65",
+    "fastapi==0.116.1",
+    "uvicorn==0.35.0",
+    "pydantic==2.11.7",
+]
+
+[project.optional-dependencies]
+lstm = ["tensorflow==2.20.0"]
+dev = ["pytest==8.3.5", "httpx==0.28.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,3 @@
+# Optional. The LSTM path imports TensorFlow. CI does not install this file.
+#   pip install -r requirements-lstm.txt
+tensorflow==2.20.0

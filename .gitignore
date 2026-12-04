@@ -1,1 +1,28 @@
-node_modules
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+*.egg-info/
+
+# Training outputs and local price files. Regenerate with the CLI.
+artifacts/
+data/
+*.keras
+*.h5
+
+# Notebook
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+frontend/build/
+frontend/.env.local
+
+# Editor / OS
+.DS_Store
+.vscode/

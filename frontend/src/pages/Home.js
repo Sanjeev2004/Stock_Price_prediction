@@ -1,85 +1,106 @@
-import React, { useState } from "react";
-import { getPrediction } from "../services/api";
+import React, { useEffect, useState } from "react";
+import { getModels, getPrediction } from "../services/api";
 import PredictionTable from "../components/PredictionTable";
 import StockChart from "../components/StockChart";
-import NewsSentiment from "../components/NewsSentiment"; // Ensure this is imported
-import './Home.css'; // Home.js me is tarah import karein
-// ...baaki code
+import NewsSentiment from "../components/NewsSentiment";
+import "./Home.css";
+
+const COMPANIES = [
+    { symbol: "AAPL", label: "Apple (AAPL)" },
+    { symbol: "MSFT", label: "Microsoft (MSFT)" },
+    { symbol: "GOOGL", label: "Alphabet (GOOGL)" },
+];
+
 function Home() {
     const [company, setCompany] = useState("AAPL");
+    const [trained, setTrained] = useState(null);
     const [prediction, setPrediction] = useState(null);
-    const [inputData, setInputData] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+
+    useEffect(() => {
+        getModels()
+            .then((result) => setTrained(result.tickers || []))
+            .catch(() => setTrained(null));
+    }, []);
 
     const handlePredict = async () => {
         setLoading(true);
         setError(null);
         setPrediction(null);
-
         try {
-            // Brackets aur spaces ko remove karein
-            const cleanedInput = inputData.replace(/[\[\]\s]/g, '');
-            const historicalData = cleanedInput.split(',').map(Number);
-
-            if (historicalData.some(isNaN) || historicalData.length === 0) {
-                setError("Please enter valid comma-separated numbers.");
-                setLoading(false);
-                return;
-            }
-
-            const formattedData = [historicalData];
-            const result = await getPrediction(company, formattedData);
-
-            if (result && result.prediction) {
-                setPrediction(result.prediction[0]);
-            } else {
-                setError("No prediction found. Please check your input and the backend server.");
-            }
+            const result = await getPrediction(company);
+            setPrediction(result);
         } catch (err) {
-            console.error("Prediction error:", err);
-            setError("Failed to get a prediction. The server might be down.");
+            const detail = err.response?.data?.detail;
+            setError(
+                typeof detail === "string"
+                    ? detail
+                    : "The forecast request failed. Is the API running?"
+            );
         } finally {
             setLoading(false);
         }
     };
 
-    // Ek hi return statement hona chahiye
+    const missingModel = Array.isArray(trained) && !trained.includes(company);
+
     return (
-        <div>
-            <h1>Stock Price Prediction</h1>
-            <p>Select a company and enter the last few days' stock prices to get a prediction.</p>
+        <main className="page">
+            <p className="banner">
+                Research demo, not financial advice. The figure is a model estimate of the next
+                close from lagged closes, not a recommendation to buy or sell.
+            </p>
+            <header>
+                <h1>Stock close forecast</h1>
+                <p>
+                    Choose a ticker that already has a saved model. The API downloads the recent
+                    adjusted closes, scales them with the training scaler, and forecasts the next close.
+                </p>
+            </header>
 
-            <select onChange={(e) => setCompany(e.target.value)} value={company}>
-                <option value="AAPL">Apple (AAPL)</option>
-                <option value="GOOGL">Google (GOOGL)</option>
-                <option value="MSFT">Microsoft (MSFT)</option>
-            </select>
+            <div className="controls">
+                <label htmlFor="company">Company</label>
+                <select
+                    id="company"
+                    value={company}
+                    onChange={(event) => {
+                        setCompany(event.target.value);
+                        setPrediction(null);
+                        setError(null);
+                    }}
+                >
+                    {COMPANIES.map((item) => (
+                        <option key={item.symbol} value={item.symbol}>
+                            {item.label}
+                        </option>
+                    ))}
+                </select>
+                <button type="button" onClick={handlePredict} disabled={loading}>
+                    {loading ? "Forecasting..." : "Forecast next close"}
+                </button>
+            </div>
 
-            <input
-                type="text"
-                value={inputData}
-                onChange={(e) => setInputData(e.target.value)}
-                placeholder="Enter historical data (e.g., 150, 152, 151, 155, 158)"
-                style={{ width: '300px', margin: '10px' }}
-            />
+            {missingModel && !error && (
+                <p className="warning">
+                    No saved model for {company}. Train one from the repository root before calling
+                    the API. The README has the command.
+                </p>
+            )}
+            {error && <p className="warning">{error}</p>}
 
-            <button onClick={handlePredict} disabled={loading}>
-                {loading ? "Predicting..." : "Predict"}
-            </button>
-
-            {loading && <p>Loading...</p>}
-            {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-
-            {/* Render components only when there is a prediction result */}
             {prediction && (
-                <div>
-                    <PredictionTable data={prediction} />
-                    <StockChart historical={inputData.split(',').map(Number)} predicted={prediction} />
+                <div className="results">
+                    <PredictionTable prediction={prediction} />
+                    <StockChart
+                        history={prediction.history}
+                        predictedClose={prediction.predicted_close}
+                    />
+                    <p className="note">{prediction.disclaimer}</p>
                     <NewsSentiment company={company} />
                 </div>
             )}
-        </div>
+        </main>
     );
 }
 

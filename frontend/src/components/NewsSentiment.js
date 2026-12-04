@@ -1,35 +1,42 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { getSentiment } from "../services/api";
 
 function NewsSentiment({ company }) {
-    const [sentiment, setSentiment] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [payload, setPayload] = useState(null);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
-        const fetchSentiment = async () => {
-            setLoading(true);
-            const result = await getSentiment(company);
-            if (result && result.sentiment_score) {
-                setSentiment(result.sentiment_score);
-            }
-            setLoading(false);
+        let cancelled = false;
+        setPayload(null);
+        setError(null);
+        getSentiment(company)
+            .then((result) => {
+                if (!cancelled) {
+                    setPayload(result);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setError("The sentiment request failed.");
+                }
+            });
+        return () => {
+            cancelled = true;
         };
-
-        if (company) {
-            fetchSentiment();
-        }
     }, [company]);
 
-    if (loading) return <p>Fetching news sentiment...</p>;
-    if (sentiment === null) return <p>No sentiment data available.</p>;
-
     return (
-        <div>
-            <h2>News Sentiment Analysis</h2>
-            <p>
-                Current sentiment for {company}: **{sentiment}**
-            </p>
-        </div>
+        <section className="panel">
+            <h2>News sentiment</h2>
+            {error && <p>{error}</p>}
+            {payload && (
+                <p>
+                    {payload.available
+                        ? `Score for ${payload.company}: ${payload.sentiment_score}`
+                        : payload.detail}
+                </p>
+            )}
+        </section>
     );
 }
 
